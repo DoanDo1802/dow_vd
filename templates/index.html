@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auto Video Tool</title>
+  <style>
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: Inter, Arial, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: #f5f7fb;
+      overflow: hidden;
+      box-sizing: border-box;
+      color: #0f172a;
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    h3 {
+      margin: 14px 0 8px;
+      font-size: 15px;
+    }
+
+    .desc {
+      color: #475569;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .layout {
+      height: calc(100vh - 72px);
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #dbe3ee;
+      border-radius: 12px;
+      padding: 10px;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .main-tab-btn {
+      margin: 0;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1f2937;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main-tab-btn.active {
+      border-color: #2563eb;
+      background: #eaf2ff;
+      color: #1d4ed8;
+    }
+
+    .main-mode-panel {
+      display: none;
+    }
+
+    .main-mode-panel.active {
+      display: block;
+    }
+
+    form {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    label {
+      display: block;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    textarea {
+      min-height: 90px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row>div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .check input {
+      width: auto;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #2563eb;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sub-tab-btn {
+      margin-top: 0;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1f2937;
+      font-size: 13px;
+    }
+
+    .sub-tab-btn.active {
+      border-color: #2563eb;
+      background: #eaf2ff;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .sub-mode-panel {
+      display: none;
+    }
+
+    .sub-mode-panel.active {
+      display: block;
+    }
+
+    .result-title {
+      margin-bottom: 8px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card {
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #dbe3ee;
+      background: #fff;
+      padding: 10px;
+    }
+
+    .error {
+      margin-bottom: 10px;
+      color: #a40000;
+      background: #ffeaea;
+      border: 1px solid #ffb8b8;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .result {
+      margin-bottom: 10px;
+      background: #f6fff4;
+      border: 1px solid #b8e7ae;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .result-blue {
+      margin-bottom: 10px;
+      background: #f4f8ff;
+      border: 1px solid #b8c8e7;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .empty {
+      color: #64748b;
+      padding: 8px;
+    }
+
+    .loading-box {
+      display: none;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      padding: 12px;
+      color: #1e40af;
+    }
+
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #bfdbfe;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    code {
+      word-break: break-all;
+      font-size: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid #e5e7eb;
+      padding: 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+    }
+
+    .tag-rcm {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e7f8ec;
+      border: 1px solid #85d09a;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: #64748b;
+    }
+
+    @media (max-width: 1100px) {
+      body {
+        overflow: auto;
+      }
+
+      .layout {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Auto Video Tool</h1>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="main-tabs">
+        <button type="button" class="main-tab-btn" data-main-tab="video" id="main-tab-video">Video Pipeline</button>
+        <button type="button" class="main-tab-btn" data-main-tab="rcm" id="main-tab-rcm">RCM Recommendation</button>
+      </div>
+
+      <div class="main-mode-panel" id="main-panel-video">
+        <h2>Video Pipeline</h2>
+        <form method="post" action="/run" id="video-form">
+          <label>Video URL</label>
+          <input name="url" value="{{ form.url }}" placeholder="https://..." required />
+
+          <div class="row">
+            <div>
+              <label>Language</label>
+              <input name="language" value="{{ form.language }}" placeholder="zh / en / vi" />
+            </div>
+            <div>
+              <label>Cookies browser</label>
+              <input name="cookies_from_browser" list="browser-cookie-options" value="{{ form.cookies_from_browser }}"
+                placeholder="chrome:Default / safari" />
+              <datalist id="browser-cookie-options">
+                <option value=""></option>
+                <option value="chrome"></option>
+                <option value="chrome:Default"></option>
+                <option value="chrome:Profile 1"></option>
+                <option value="safari"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <label>Cookies file</label>
+          <input name="cookies_file" value="{{ form.cookies_file }}" placeholder="/Users/.../cookies.txt" />
+
+          <label>Output directory</label>
+          <input name="outdir" value="{{ form.outdir }}" placeholder="/Users/.../runs/custom" />
+
+          <label class="check"><input type="checkbox" name="translate_to_vi" {% if form.translate_to_vi %}checked{%
+              endif %} />Dịch subtitle sang tiếng Việt</label>
+          <label class="check"><input type="checkbox" name="skip_demucs" {% if form.skip_demucs %}checked{% endif
+              %} />Bỏ qua tách giọng</label>
+          <label class="check"><input type="checkbox" name="use_google_tts" {% if form.use_google_tts %}checked{% endif
+              %} />Bật Google TTS</label>
+
+          <div class="row">
+            <div>
+              <label>Google Voice</label>
+              <input name="google_voice_name" value="{{ form.google_voice_name }}" placeholder="vi-VN-Neural2-A" />
+            </div>
+            <div>
+              <label>Voice speed</label>
+              <input name="tts_speed" value="{{ form.tts_speed }}" placeholder="1.0" />
+            </div>
+          </div>
+
+          <label>TTS chunk size</label>
+          <input name="tts_chunk_size" value="{{ form.tts_chunk_size }}" placeholder="1" />
+
+          <button type="submit">Run Video Pipeline</button>
+        </form>
+      </div>
+
+      <div class="main-mode-panel" id="main-panel-rcm">
+        <h2>RCM Recommendation</h2>
+        <form method="post" action="/recommend" id="recommend-form">
+          <input type="hidden" name="recommend_mode" id="recommend_mode"
+            value="{{ form.recommend_mode if form.recommend_mode else 'channel' }}" />
+
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab-btn" data-sub-mode="channel" id="sub-tab-channel">Theo kênh</button>
+            <button type="button" class="sub-tab-btn" data-sub-mode="keyword" id="sub-tab-keyword">Theo từ khóa</button>
+          </div>
+
+          <div class="sub-mode-panel" id="sub-panel-channel">
+            <label>Danh sách kênh (mỗi dòng 1 URL)</label>
+            <textarea name="channel_urls"
+              placeholder="https://www.youtube.com/@channelA&#10;https://www.youtube.com/@channelB">{{ form.channel_urls }}</textarea>
+            <label>Số video mới nhất mỗi kênh</label>
+            <input name="per_channel_limit" value="{{ form.per_channel_limit }}" placeholder="3" />
+          </div>
+
+          <div class="sub-mode-panel" id="sub-panel-keyword">
+            <label>Từ khóa YouTube</label>
+            <input name="keyword_query" value="{{ form.keyword_query }}" placeholder="AI tools, python tutorial, ..." />
+            <label>Số video theo từ khóa</label>
+            <input name="keyword_limit" value="{{ form.keyword_limit }}" placeholder="5" />
+          </div>
+
+          <label>Ngưỡng tag rcm (0..100)</label>
+          <input name="rcm_threshold" value="{{ form.rcm_threshold }}" placeholder="75" />
+
+          <label class="check"><input type="checkbox" name="shorts_only" {% if form.shorts_only %}checked{% endif %} />Chỉ tìm video Shorts</label>
+
+          <label>Output directory</label>
+          <input name="outdir" value="{{ form.outdir }}" placeholder="/Users/.../runs/custom" />
+
+          <button type="submit">Run Recommendation</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel" id="output-panel">
+      <div class="result-title">Kết quả</div>
+
+      <div class="loading-box" id="output-loading">
+        <div class="loading-row">
+          <div class="spinner"></div>
+          <div>
+            <strong>Đang xử lý...</strong><br />
+            <span>Vui lòng đợi, kết quả sẽ hiển thị ở đây khi hoàn tất.</span>
+          </div>
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="error"><strong>Lỗi video pipeline:</strong> {{ error }}</div>
+      {% endif %}
+
+      {% if recommend_error %}
+      <div class="error"><strong>Lỗi recommendation:</strong> {{ recommend_error }}</div>
+      {% endif %}
+
+      {% if result %}
+      <div class="result">
+        <div><strong>Video pipeline hoàn tất.</strong></div>
+        <ul>
+          <li>Outdir: <code>{{ result.outdir }}</code></li>
+          <li>Transcript JSON: <code>{{ result.transcript_json }}</code></li>
+          <li>Subtitles SRT: <code>{{ result.subtitles_srt }}</code></li>
+          <li>No-vocals video: <code>{{ result.no_vocals_video }}</code></li>
+          <li>Final video: <code>{{ result.final_video }}</code></li>
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if recommend_result %}
+      <div class="result-blue">
+        <div><strong>Recommendation hoàn tất.</strong></div>
+        <ul>
+          <li>Outdir: <code>{{ recommend_result.outdir }}</code></li>
+          <li>Output JSON: <code>{{ recommend_result.output_json }}</code></li>
+          <li>Channels: {{ recommend_result.stats.channels_total }}</li>
+          <li>Videos: {{ recommend_result.stats.videos_total }}</li>
+          <li>RCM tagged: {{ recommend_result.stats.rcm_total }}</li>
+        </ul>
+
+        {% if recommend_result.errors %}
+        <div class="muted"><strong>Lỗi theo nguồn:</strong></div>
+        <ul>
+          {% for item in recommend_result.errors %}
+          <li><code>{{ item.channel_url }}</code> - {{ item.error }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% for channel in recommend_result.channels %}
+        <h3>{{ channel.channel_name }}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Video</th>
+              <th>Score</th>
+              <th>Reason</th>
+              <th>Tag</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for video in channel.videos %}
+            <tr>
+              <td><a href="{{ video.video_url }}" target="_blank" rel="noopener noreferrer">{{ video.title or
+                  video.video_id }}</a></td>
+              <td>{{ video.score }}</td>
+              <td>{{ video.reason }}</td>
+              <td>{% if video.rcm %}<span class="tag-rcm">rcm</span>{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if not error and not recommend_error and not result and not recommend_result %}
+      <div class="empty">Chưa có output. Chọn tab bên trái rồi chạy để xem kết quả ở đây.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mainTabVideo = document.getElementById('main-tab-video');
+      const mainTabRcm = document.getElementById('main-tab-rcm');
+      const mainPanelVideo = document.getElementById('main-panel-video');
+      const mainPanelRcm = document.getElementById('main-panel-rcm');
+
+      const modeInput = document.getElementById('recommend_mode');
+      const subTabChannel = document.getElementById('sub-tab-channel');
+      const subTabKeyword = document.getElementById('sub-tab-keyword');
+      const subPanelChannel = document.getElementById('sub-panel-channel');
+      const subPanelKeyword = document.getElementById('sub-panel-keyword');
+
+      const videoForm = document.getElementById('video-form');
+      const recommendForm = document.getElementById('recommend-form');
+      const outputLoading = document.getElementById('output-loading');
+      const outputPanel = document.getElementById('output-panel');
+
+      function setMainTab(tab) {
+        const isVideo = tab === 'video';
+        mainTabVideo.classList.toggle('active', isVideo);
+        mainTabRcm.classList.toggle('active', !isVideo);
+        mainPanelVideo.classList.toggle('active', isVideo);
+        mainPanelRcm.classList.toggle('active', !isVideo);
+      }
+
+      function setSubMode(mode) {
+        modeInput.value = mode;
+        const isChannel = mode === 'channel';
+        subTabChannel.classList.toggle('active', isChannel);
+        subTabKeyword.classList.toggle('active', !isChannel);
+        subPanelChannel.classList.toggle('active', isChannel);
+        subPanelKeyword.classList.toggle('active', !isChannel);
+      }
+
+      function setLoadingState(form) {
+        if (!outputLoading) return;
+        outputLoading.style.display = 'block';
+        if (outputPanel) {
+          outputPanel.scrollTop = 0;
+        }
+        const submitButtons = form.querySelectorAll('button[type="submit"]');
+        submitButtons.forEach(function (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Đang chạy...';
+        });
+      }
+
+      if (videoForm) {
+        videoForm.addEventListener('submit', function () {
+          setMainTab('video');
+          setLoadingState(videoForm);
+        });
+      }
+
+      if (recommendForm) {
+        recommendForm.addEventListener('submit', function () {
+          setMainTab('rcm');
+          setLoadingState(recommendForm);
+        });
+      }
+
+      mainTabVideo.addEventListener('click', function () { setMainTab('video'); });
+      mainTabRcm.addEventListener('click', function () { setMainTab('rcm'); });
+      subTabChannel.addEventListener('click', function () { setSubMode('channel'); });
+      subTabKeyword.addEventListener('click', function () { setSubMode('keyword'); });
+
+      const hasRecommendResult = "{{ 'true' if recommend_result else 'false' }}" === "true";
+      const hasRecommendError = "{{ 'true' if recommend_error else 'false' }}" === "true";
+      const hasVideoResult = "{{ 'true' if result else 'false' }}" === "true";
+      const hasVideoError = "{{ 'true' if error else 'false' }}" === "true";
+
+      if (hasRecommendResult || hasRecommendError) {
+        setMainTab('rcm');
+      } else if (hasVideoResult || hasVideoError) {
+        setMainTab('video');
+      } else {
+        setMainTab('video');
+      }
+
+      setSubMode(modeInput.value === 'keyword' ? 'keyword' : 'channel');
+    })();
+  </script>
+</body>
+
+</html>
